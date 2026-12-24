@@ -88,6 +88,32 @@ benchmarks:
   concurrency: 1
   evidence: docs/evidence/oberon-2026-12-23-T3-qwen14b-W1-W3.md
   quality_score: 1
+- id: oberon-T4-qwen30b-a3b-W3-cpu-C1
+  model: Qwen/Qwen3-30B-A3B-Base (qwen3-30b-a3b-base-weights)
+  runtime: vllm-cpu-rhel9@sha256:dd104214095322ca92fb71149ae2bea8cfff54d6d261079740f673a840ed0795
+  cluster: oberon (5.0.0, RHOAI 3.4.0, 256c)
+  pvc: pvc://qwen3-30b-a3b-base-weights (120Gi)
+  config: C1_baseline (1 replica, 64c/192Gi, VLLM_CPU_KVCACHE_SPACE=40)
+  workload: W3_rag 2048->64 via /v1/completions
+  p50_ms: 3251
+  p95_ms: 6432
+  rps: 0.31
+  concurrency: 1
+  evidence: docs/evidence/oberon-2026-12-23-T4-qwen30b-a3b-W3-W4.md
+  quality_score: 2
+- id: oberon-T4-qwen30b-a3b-W4-cpu-C1
+  model: Qwen/Qwen3-30B-A3B-Base (qwen30b-a3b-base-weights)
+  runtime: vllm-cpu-rhel9@sha256:dd104214095322ca92fb71149ae2bea8cfff54d6d261079740f673a840ed0795
+  cluster: oberon (5.0.0, RHOAI 3.4.0, 256c)
+  pvc: pvc://qwen3-30b-a3b-base-weights (120Gi)
+  config: C1_baseline (1 replica, 64c/192Gi, VLLM_CPU_KVCACHE_SPACE=40)
+  workload: "W4_multi 64->64\xD710turn"
+  p50_ms: 3180
+  p95_ms: 4442
+  rps: 0.31
+  concurrency: 1
+  evidence: docs/evidence/oberon-2026-12-23-T4-qwen30b-a3b-W3-W4.md
+  quality_score: 1
 policy:
 - Do not establish performance thresholds until a baseline is measured on the target
   environment.
