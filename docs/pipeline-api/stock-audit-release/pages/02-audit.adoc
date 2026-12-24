@@ -1,0 +1,20 @@
+= Compare Observed Stock Against Minimums
+
+== Calculate the audit findings (30 minutes)
+
+Download the xref:attachment$summarize_stock_by_location.py[location totals QuickStart]
+and xref:attachment$flag_stock_shortfalls.py[shortfall QuickStart]. Run the
+first on the original snapshot, then feed its output into the second:
+
+[source,bash]
+----
+python3 summarize_stock_by_location.py < audit-snapshot.json > observed.json
+python3 -c 'import json; print(json.dumps({k: json.load(open(f)) for k, f in [("observed", "observed.json"), ("minimums", "minimums.json")]}))' > audit.json
+python3 flag_stock_shortfalls.py < audit.json
+----
+
+Confirm that `A` is short by three, `C` is short by two, and `B` meets its
+minimum. Trace the total at `A` to the original snapshot. Explain why an
+absent location is different from a malformed count.
+
+xref:03-handoff.adoc[Next: Check a corrected count and hand off]

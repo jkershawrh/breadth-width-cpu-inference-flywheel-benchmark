@@ -1,0 +1,32 @@
+[
+  {
+    "name": "Observed failure line among other log lines",
+    "input": "starting\nrollout-lab: missing required LAB_MESSAGE\n",
+    "output": true
+  },
+  {
+    "name": "Healthy configuration is not a diagnosis",
+    "input": "rollout-lab: LAB_MESSAGE set successfully\n",
+    "output": false
+  },
+  {
+    "name": "Another application's failure is not evidence",
+    "input": "different-app: missing required LAB_MESSAGE\n",
+    "output": false
+  },
+  {
+    "name": "Quoted example in unrelated text is not a failure line",
+    "input": "help: look for rollout-lab: missing required LAB_MESSAGE in the failing container",
+    "output": false
+  },
+  {
+    "name": "Whitespace around the exact diagnostic line",
+    "input": "  rollout-lab: missing required LAB_MESSAGE   \r\n",
+    "output": true
+  },
+  {
+    "name": "Empty logs fail the evidence check",
+    "input": "",
+    "output": false
+  }
+]

@@ -1,0 +1,8 @@
+module: diagnose_rollout_demo_missing_message.py
+log: "rollout-lab: missing required LAB_MESSAGE"
+checker: >-
+  Read one JSON string from stdin containing the raw observed container log.
+  Return the JSON boolean true if at least one log line, after trimming
+  whitespace from that line, is exactly "rollout-lab: missing required LAB_MESSAGE".
+  Return the JSON boolean false for empty or unrelated logs. Do not count
+  mentions of the variable or another workload's message as evidence.

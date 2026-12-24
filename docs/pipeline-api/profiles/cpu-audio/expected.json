@@ -1,0 +1,13 @@
+{
+  "transcript": "The blue package arrived on Tuesday. Please update the delivery address.",
+  "classification": {
+    "candidates": ["delivery_address"],
+    "label": "delivery_address"
+  },
+  "extraction": {
+    "fields": {
+      "arrival_day": "Tuesday",
+      "package_color": "blue"
+    }
+  }
+}

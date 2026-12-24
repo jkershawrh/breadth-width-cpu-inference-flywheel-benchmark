@@ -1,0 +1,12 @@
+module: verify_rollout_recovery.py
+checker: >-
+  Read one JSON object from `oc get deployment rollout-demo -o json`.
+  Emit the JSON boolean true only when metadata.generation and
+  status.observedGeneration are equal positive integers and spec.replicas
+  is a positive integer equal to status.replicas, status.updatedReplicas and
+  status.availableReplicas. This rules out a rollout that still has old
+  replicas serving while updated pods become available. Values must be
+  integers, not booleans.
+  Return false on missing fields, malformed objects, stale status, zero
+  replicas or partial availability. Read one JSON value using json.load
+  and write the boolean to stdout; never call oc or query the network.

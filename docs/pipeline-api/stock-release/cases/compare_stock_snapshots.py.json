@@ -1,0 +1,28 @@
+[
+  {
+    "name": "Distinguish missing stock from quantity changes and new arrivals",
+    "input": [
+      {"skus": [{"sku": "GASKET", "quantity": 8, "location": "A"}, {"sku": "VALVE", "quantity": 4, "location": "B"}, {"sku": "SEAL", "quantity": 3, "location": "C"}]},
+      {"skus": [{"sku": "GASKET", "quantity": 5, "location": "A"}, {"sku": "SEAL", "quantity": 3, "location": "C"}, {"sku": "FILTER", "quantity": 2, "location": "D"}]}
+    ],
+    "output": {"missing": ["VALVE"], "quantity_differences": [{"sku": "GASKET", "old_quantity": 8, "new_quantity": 5}]}
+  },
+  {
+    "name": "A zero count is still an observed SKU",
+    "input": [
+      {"skus": [{"sku": "CLAMP", "quantity": 1, "location": "A"}]},
+      {"skus": [{"sku": "CLAMP", "quantity": 0, "location": "A"}]}
+    ],
+    "output": {"missing": [], "quantity_differences": [{"sku": "CLAMP", "old_quantity": 1, "new_quantity": 0}]}
+  },
+  {
+    "name": "Two empty snapshots reconcile",
+    "input": [{"skus": []}, {"skus": []}],
+    "output": {"missing": [], "quantity_differences": []}
+  },
+  {
+    "name": "An absent SKU list is not an empty snapshot",
+    "input": [{"skus": []}, {}],
+    "output": {"error": "Invalid stock snapshot"}
+  }
+]

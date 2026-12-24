@@ -1,0 +1,15 @@
+= Check a Corrected Count and Hand Off
+
+== Verify a correction (30 minutes)
+
+Create a copy of the snapshot. Add three units at `A` to a real SKU and rerun
+both QuickStarts with the corrected copy. Explain why the shortfall at `A`
+disappears and the shortfall at `C` remains.
+
+Finally, replace one of the observed totals in a copy of `audit.json` with
+a boolean. Run the audit again and confirm it rejects the input.
+
+* *Green:* traces the findings to source data, demonstrates that the corrected
+  count changes only the intended finding, and rejects the invalid count.
+* *Amber:* runs both QuickStarts but cannot explain one finding.
+* *Red:* misreads a location's shortfall or accepts invalid data.

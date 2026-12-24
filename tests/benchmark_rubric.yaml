@@ -1,0 +1,96 @@
+version: 1
+environment_required_fields:
+- openshift_version
+- praxis_version
+- praxis_image_digest
+- backend_type
+- backend_model
+- client_language
+- concurrency
+- request_fixture
+- quality_score
+benchmarks:
+- id: oberon-T1-qwen25-3b-W1-cpu-C1
+  model: Qwen/Qwen2.5-3B-Instruct (qwen25-3b-weights)
+  runtime: vllm-cpu-rhel9@sha256:dd104214095322ca92fb71149ae2bea8cfff54d6d261079740f673a840ed0795
+  cluster: oberon (5.0.0, RHOAI 3.4.0, 256c)
+  pvc: pvc://qwen2.5-3b-weights (10Gi)
+  config: C1_baseline (1 replica, VLLM_CPU_KVCACHE_SPACE=10, nobind, 8c/32Gi req)
+  workload: "W1_care 64\u219264"
+  p50_ms: 7352
+  p95_ms: 9986
+  rps: 0.1
+  concurrency: 1
+  evidence: docs/evidence/oberon-2026-12-23-T1-qwen25-3b-W1-W3.md
+  quality_score: 2
+- id: oberon-T1-qwen25-3b-W3-cpu-C1
+  model: Qwen/Qwen2.5-3B-Instruct (qwen25-3b-weights)
+  runtime: vllm-cpu-rhel9@sha256:dd104214095322ca92fb71149ae2bea8cfff54d6d261079740f673a840ed0795
+  cluster: oberon (5.0.0, RHOAI 3.4.0, 256c)
+  pvc: pvc://qwen25-3b-weights (10Gi)
+  config: C1_baseline (1 replica, VLLM_CPU_KVCACHE_SPACE=10, nobind, 8c/32Gi req)
+  workload: "W3_rag 2048\u219264"
+  p50_ms: 8014
+  p95_ms: 11067
+  rps: 0.1
+  concurrency: 1
+  evidence: docs/evidence/oberon-2026-12-23-T1-qwen25-3b-W1-W3.md
+  quality_score: 1
+- id: oberon-T2-granite-8b-W1-cpu-C1
+  model: ibm-granite/granite-3.1-8b-instruct (granite-8b-weights)
+  runtime: vllm-cpu-rhel9@sha256:dd104214095322ca92fb71149ae2bea8cfff54d6d261079740f673a840ed0795
+  cluster: oberon (5.0.0, RHOAI 3.4.0, 256c)
+  pvc: pvc://granite-8b-weights (20Gi)
+  config: C1_baseline (1 replica, VLLM_CPU_KVCACHE_SPACE=40, 32c/48Gi)
+  workload: W1_care 9->64 via /v1/completions (chat template bug on /v1/chat/completions)
+  p50_ms: 6293
+  p95_ms: 8051
+  rps: 0.16
+  concurrency: 1
+  evidence: docs/evidence/oberon-2026-12-23-T2-granite-8b-W1-W3.md
+  quality_score: 0
+- id: oberon-T2-granite-8b-W3-cpu-C1
+  model: ibm-granite/granite-3.1-8b-instruct (granite-8b-weights)
+  runtime: vllm-cpu-rhel9@sha256:dd104214095322ca92fb71149ae2bea8cfff54d6d261079740f673a840ed0795
+  cluster: oberon (5.0.0, RHOAI 3.4.0, 256c)
+  pvc: pvc://granite-8b-weights (20Gi)
+  config: C1_baseline (1 replica, VLLM_CPU_KVCACHE_SPACE=40, 32c/48Gi)
+  workload: W3_rag 2048->64 via /v1/completions
+  p50_ms: 6369
+  p95_ms: 14866
+  rps: 0.16
+  concurrency: 1
+  evidence: docs/evidence/oberon-2026-12-23-T2-granite-8b-W1-W3.md
+  quality_score: 2
+- id: oberon-T3-qwen14b-W1-cpu-C1
+  model: Qwen/Qwen2.5-14B-Instruct (qwen14b-weights)
+  runtime: vllm-cpu-rhel9@sha256:dd104214095322ca92fb71149ae2bea8cfff54d6d261079740f673a840ed0795
+  cluster: oberon (5.0.0, RHOAI 3.4.0, 256c)
+  pvc: pvc://qwen14b-weights (45Gi)
+  config: C1_baseline (1 replica, VLLM_CPU_KVCACHE_SPACE=20, 32c/64Gi)
+  workload: W1_care 64->64
+  p50_ms: 27047
+  p95_ms: 31890
+  rps: 0.04
+  concurrency: 1
+  evidence: docs/evidence/oberon-2026-12-23-T3-qwen14b-W1-W3.md
+  quality_score: 1
+- id: oberon-T3-qwen14b-W3-cpu-C1
+  model: Qwen/Qwen2.5-14B-Instruct (qwen14b-weights)
+  runtime: vllm-cpu-rhel9@sha256:dd104214095322ca92fb71149ae2bea8cfff54d6d261079740f673a840ed0795
+  cluster: oberon (5.0.0, RHOAI 3.4.0, 256c)
+  pvc: pvc://qwen14b-weights (45Gi)
+  config: C1_baseline (1 replica, VLLM_CPU_KVCACHE_SPACE=20, 32c/64Gi)
+  workload: W3_rag 2048->64
+  p50_ms: 28314
+  p95_ms: 51220
+  rps: 0.03
+  concurrency: 1
+  evidence: docs/evidence/oberon-2026-12-23-T3-qwen14b-W1-W3.md
+  quality_score: 1
+policy:
+- Do not establish performance thresholds until a baseline is measured on the target
+  environment.
+- Record gateway overhead separately from backend inference latency.
+- Do not compare MaaS and in-cluster model results without documenting topology and
+  load differences.

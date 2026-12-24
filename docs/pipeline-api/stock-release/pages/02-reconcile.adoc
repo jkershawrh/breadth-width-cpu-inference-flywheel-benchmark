@@ -1,0 +1,18 @@
+= Reconcile the counts
+
+== Test your prediction (30 minutes)
+
+[source,bash]
+----
+python3 compare_stock_snapshots.py < snapshots.json
+----
+
+Explain why the report includes `MOTOR` under `missing` and `BELT` under
+`quantity_differences`. Point to the input record that supports each claim.
+
+Create a copy of the snapshot pair. Add an unchanged SKU to both snapshots,
+a new SKU only to the second, and a quantity change for a shared SKU.
+Write down the report you expect, run the comparison, and explain any
+difference between the two results.
+
+xref:03-handoff.adoc[Next: Diagnose invalid data and hand off]

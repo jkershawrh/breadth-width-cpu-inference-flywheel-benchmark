@@ -1,0 +1,46 @@
+= Diagnose invalid data and hand off
+
+== Diagnose and repair invalid input (30 minutes)
+
+Compare a valid empty count to a record missing its `skus` field:
+
+[source,bash]
+----
+printf '%s\n' '[{"skus":[]},{"skus":[]}]' | python3 compare_stock_snapshots.py
+printf '%s\n' '[{"skus":[]},{}]' | python3 compare_stock_snapshots.py
+----
+
+Download xref:attachment$snapshots-duplicate.json[the snapshot pair with a duplicate SKU]
+and run the comparison:
+
+[source,bash]
+----
+python3 compare_stock_snapshots.py < snapshots-duplicate.json
+----
+
+Confirm that the comparison returns `{"error":"Invalid stock snapshot"}`.
+Find the repeated `BELT` record in the second snapshot. Copy the input to
+`snapshots-repaired.json`, remove only the duplicate record, and rerun the
+comparison. Check that the repaired report matches the original report.
+
+Download xref:attachment$summarize_stock_by_location.py[the location totals QuickStart].
+Run it separately on each snapshot in the repaired file:
+
+[source,bash]
+----
+for snapshot in 0 1; do
+  python3 -c 'import json, sys; print(json.dumps(json.load(sys.stdin)[int(sys.argv[1])]))' \
+    "$snapshot" < snapshots-repaired.json | python3 summarize_stock_by_location.py
+done
+----
+
+Write a short handoff. Include one missing SKU, one quantity change, and
+the totals before and after by location. Explain why location `A` appears
+with a total of zero in the second report while location `B` does not appear.
+
+* *Green:* explains both findings using the source records, distinguishes
+  zero quantity from an absent SKU or location, and restores the original
+  report by correcting the duplicate input.
+* *Amber:* produces the report but cannot trace one finding to its source.
+* *Red:* treats malformed input as a valid count or cannot interpret the
+  two findings.

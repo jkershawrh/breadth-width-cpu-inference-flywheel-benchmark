@@ -1,0 +1,13 @@
+= Audit Warehouse Stock Minimums
+
+Use the Showroom Terminal to turn a synthetic stock snapshot into an audit
+handoff. Allow 75 minutes.
+
+== Inspect the stock (15 minutes)
+
+Download xref:attachment$audit-snapshot.json[the stock snapshot] and
+xref:attachment$minimums.json[the minimums by location] into the same directory.
+Inspect both files. Predict which locations need attention, including a
+location with a configured minimum but no counted stock.
+
+xref:02-audit.adoc[Next: Compare observed stock against minimums]

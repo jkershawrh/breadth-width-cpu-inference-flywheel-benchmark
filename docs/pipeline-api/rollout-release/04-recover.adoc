@@ -1,0 +1,40 @@
+= Recover and hand off
+
+== Prove the diagnosis and recovery (20 minutes)
+
+Download xref:attachment$diagnose_rollout_demo_missing_message.py[the log diagnosis QuickStart]
+and xref:attachment$verify_rollout_recovery.py[the recovery verification QuickStart].
+Encode the log you recorded from the new pod as a JSON string and pass it to
+the diagnosis checker. The result must be `true` only when the log contains
+the exact `rollout-lab: missing required LAB_MESSAGE` failure line.
+
+[source,bash]
+----
+python3 -c 'import json; from pathlib import Path; print(json.dumps(Path("observed.log").read_text()))' \
+  | python3 diagnose_rollout_demo_missing_message.py
+oc apply -n "$LAB_PROJECT" -f rollout-demo.yaml
+oc rollout status deployment/rollout-demo -n "$LAB_PROJECT" --timeout=120s
+oc get deployment rollout-demo -n "$LAB_PROJECT" -o json \
+  | python3 verify_rollout_recovery.py
+----
+
+Record the recovery checker result, then return to Topology and verify that
+the deployment and its new pod are healthy. The checker requires the rollout
+controller to have observed the current generation and all desired replicas
+to be both updated and available, with no old replicas still counted.
+Explain why an old running replica didn't prove the new rollout succeeded.
+Correlate the Console event, failing revision, and exact CLI log line.
+
+* *Green:* correct project, healthy and failing states, exact cause, and
+  evidence of a recovered rollout from both Topology and the recovery checker.
+* *Amber:* isolated the failing pod but has incomplete evidence of its cause
+  or the recovery.
+* *Red:* inspected the wrong project or could not distinguish the old pod
+  from the failing revision.
+
+After recording your evidence, remove the exercise resources:
+
+[source,bash]
+----
+oc delete -n "$LAB_PROJECT" -f rollout-demo.yaml
+----

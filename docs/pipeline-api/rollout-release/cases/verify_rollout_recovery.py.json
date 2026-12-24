@@ -1,0 +1,11 @@
+[
+  {"name":"Observed rollout is fully available","input":{"metadata":{"generation":3},"spec":{"replicas":2},"status":{"observedGeneration":3,"replicas":2,"updatedReplicas":2,"availableReplicas":2}},"output":true},
+  {"name":"A stale status cannot prove recovery","input":{"metadata":{"generation":4},"spec":{"replicas":1},"status":{"observedGeneration":3,"replicas":1,"updatedReplicas":1,"availableReplicas":1}},"output":false},
+  {"name":"Old replicas may still be serving","input":{"metadata":{"generation":4},"spec":{"replicas":2},"status":{"observedGeneration":4,"replicas":2,"updatedReplicas":1,"availableReplicas":2}},"output":false},
+  {"name":"A surge can leave old replicas serving even after all replacements exist","input":{"metadata":{"generation":4},"spec":{"replicas":2},"status":{"observedGeneration":4,"replicas":3,"updatedReplicas":2,"availableReplicas":2}},"output":false},
+  {"name":"An updated replica must be available","input":{"metadata":{"generation":4},"spec":{"replicas":2},"status":{"observedGeneration":4,"replicas":2,"updatedReplicas":2,"availableReplicas":1}},"output":false},
+  {"name":"Scaling to zero is not recovery","input":{"metadata":{"generation":2},"spec":{"replicas":0},"status":{"observedGeneration":2,"replicas":0,"updatedReplicas":0,"availableReplicas":0}},"output":false},
+  {"name":"Booleans are not replica counts","input":{"metadata":{"generation":1},"spec":{"replicas":true},"status":{"observedGeneration":1,"replicas":1,"updatedReplicas":1,"availableReplicas":1}},"output":false},
+  {"name":"Status is missing","input":{"metadata":{"generation":1},"spec":{"replicas":1}},"output":false},
+  {"name":"Wrong top-level type","input":[],"output":false}
+]

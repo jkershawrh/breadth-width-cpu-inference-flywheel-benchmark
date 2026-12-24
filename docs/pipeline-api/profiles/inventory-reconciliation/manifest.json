@@ -1,0 +1,23 @@
+{
+  "label": "Reconcile Inventory with Source-Row Evidence",
+  "prepareProfile": "inventory-reconciliation",
+  "prompts": [
+    "Build a lab where learners compare two inventory files, find discrepancies, and trace each discrepancy back to its source row."
+  ],
+  "quickstarts": {
+    "inventory-validation-quickstart": {
+      "repository": "https://github.com/jkershawrh/inventory-validation-quickstart",
+      "revision": "81be91ba13a11978d4cff027402cf0396abeb8c7"
+    },
+    "inventory-reconciliation-quickstart": {
+      "repository": "https://github.com/jkershawrh/inventory-reconciliation-quickstart",
+      "revision": "23fa65309c9d4df765c1d3ceef4008ee1a6843d9"
+    }
+  },
+  "lab": {
+    "repository": "https://github.com/jkershawrh/inventory-reconciliation-lab",
+    "revision": "291a6362e32c2199925c743e0aebcdb93badd63e",
+    "chartValues": ["--set-string", "learner.image=registry.access.redhat.com/ubi9/python-312@sha256:d2eb0af16469bf0f64568f9b372c3cfb038569440c7e0b44db63b112ec29e7cb"],
+    "buildPaths": ["pilot/chart", "content/modules/ROOT/attachments", "evidence/model-prompts.json", "evidence/lab-cli-repair-prompt.json"]
+  }
+}

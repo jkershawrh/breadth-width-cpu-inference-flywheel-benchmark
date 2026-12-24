@@ -1,0 +1,84 @@
+# 20-model discovery queue — Flywheel A breadth (C1 baseline)
+# Sequential on Oberon 256c, pvc://, vllm-cpu, whole process on-cluster
+# Size = HF repo size estimate for PVC
+models:
+  - repo: Qwen/Qwen2.5-3B-Instruct
+    pvc: qwen2.5-3b-weights
+    sizeGi: 10
+    tier: T1_3B
+  - repo: Qwen/Qwen3-1.7B
+    pvc: qwen3-1.7b-weights
+    sizeGi: 10
+    tier: T1_3B
+  - repo: Qwen/Qwen3-0.6B
+    pvc: qwen3-06b-weights
+    sizeGi: 2
+    tier: T1_3B
+  - repo: Qwen/Qwen3-4B
+    pvc: qwen3-4b-weights
+    sizeGi: 8
+    tier: T1b_4B
+  - repo: ibm-granite/granite-3.1-8b-instruct
+    pvc: granite-8b-weights
+    sizeGi: 20
+    tier: T2_8B
+  - repo: Qwen/Qwen3-8B
+    pvc: qwen3-8b-weights
+    sizeGi: 16
+    tier: T2b_8B
+  - repo: meta-llama/Llama-3.1-8B-Instruct
+    pvc: llama-31-8b-weights
+    sizeGi: 16
+    tier: T2_8B
+  - repo: microsoft/phi-3-mini-4k-instruct
+    pvc: phi3-mini-weights
+    sizeGi: 8
+    tier: T2_8B
+  - repo: Qwen/Qwen2.5-14B-Instruct
+    pvc: qwen14b-weights
+    sizeGi: 45
+    tier: T3_14B
+  - repo: Qwen/Qwen3-14B
+    pvc: qwen3-14b-weights
+    sizeGi: 28
+    tier: T3_14B
+  - repo: ibm-granite/granite-3.1-13b-instruct
+    pvc: granite-13b-weights
+    sizeGi: 26
+    tier: T3_14B
+  - repo: Qwen/Qwen3-30B-A3B-Base
+    pvc: qwen3-30b-a3b-base-weights
+    sizeGi: 120
+    tier: T4_MoE_30A3B
+  - repo: Qwen/Qwen3-30B-A3B-Instruct
+    pvc: qwen3-30b-a3b-instruct-weights
+    sizeGi: 120
+    tier: T4_MoE_30A3B
+  - repo: Qwen/Qwen1.5-MoE-A2.7B
+    pvc: qwen15-moe-a27b-weights
+    sizeGi: 30
+    tier: T4b_MoE_small
+  - repo: deepseek-ai/DeepSeek-V2-Lite
+    pvc: deepseek-v2-lite-weights
+    sizeGi: 31
+    tier: T4b_MoE_small
+  - repo: JetMoE/JetMoE-8B
+    pvc: jetmoe-8b-weights
+    sizeGi: 16
+    tier: T4b_MoE_small
+  - repo: mistralai/Mixtral-8x7B-Instruct-v0.1
+    pvc: mixtral-8x7b-weights
+    sizeGi: 90
+    tier: MoE_large
+  - repo: Qwen/Qwen2-57B-A14B
+    pvc: qwen2-57b-a14b-weights
+    sizeGi: 115
+    tier: MoE_large
+  - repo: google/gemma-3-4b-it
+    pvc: gemma-3-4b-weights
+    sizeGi: 8
+    tier: T1b_4B
+  - repo: google/gemma-3-12b-it
+    pvc: gemma-3-12b-weights
+    sizeGi: 24
+    tier: T3_14B

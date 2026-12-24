@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Praxis Pipeline — Prompt to Lab</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: auto; max-width: 740px; padding: 28px 20px; font: 15px/1.5 system-ui, sans-serif; color: #111827 }
+    h1 { font-size: 24px; margin: 0 }
+    h2 { font-size: 17px; margin: 0 }
+    p { margin: 8px 0 16px }
+    textarea { display: block; width: 100%; min-height: 100px; margin: 6px 0 12px; padding: 10px; font: inherit }
+    button { padding: 9px 14px; border: 0; border-radius: 7px; background: #111827; color: white; font: inherit; cursor: pointer }
+    button:disabled { opacity: .55; cursor: default }
+    section, .summary { border: 1px solid #d1d5db; border-radius: 9px; margin-top: 12px; padding: 12px 15px }
+    .summary { font-size: .9rem; background: #f9fafb }
+    .badge { font-weight: 650 }
+    [data-status="verified"] { color: #166534 }
+    [data-status="failed"] { color: #991b1b }
+    [data-status="running"], [data-status="waiting"], [data-status="blocked"], [data-status="drafted"] { color: #92400e }
+    .boundary { border-left: 3px solid #f59e0b; padding-left: 10px }
+    pre { padding: 10px; background: #f3f4f6; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 18em; overflow: auto }
+    details { margin: 8px 0 }
+    #error { color: #991b1b }
+  </style>
+</head>
+<body>
+  <h1>Praxis Pipeline — Prompt to Lab</h1>
+  <p>Describe the workload learners should be able to run.</p>
+  <form id="prompt-form">
+    <label for="prompt">Workload prompt</label>
+    <textarea id="prompt" required maxlength="4000" placeholder="Build a lab where learners compare two inventory files, find discrepancies, and trace each discrepancy back to its source row."></textarea>
+    <button id="run">Run pipeline</button>
+  </form>
+  <p id="error" role="alert" hidden></p>
+  <div id="pipeline"></div>
+  <script>
+    const api = "/api/prompt";
+    const form = document.querySelector("#prompt-form");
+    const run = document.querySelector("#run");
+    const error = document.querySelector("#error");
+    const pipeline = document.querySelector("#pipeline");
+    let job;
+    let inFlight = false;
+    let poll;
+    let prepareRelease = false;
+    const pendingRunKey = "praxis-pending-order";
+
+    run.disabled = true;
+    fetch(`${api}/capabilities`).then(response => response.json()).then(capabilities => {
+      prepareRelease = capabilities.prepareRelease === true;
+      if (prepareRelease) run.textContent = "Prepare private lab";
+    }).catch(() => {}).finally(render);
+
+    function element(tag, text, className) {
+      const node = document.createElement(tag);
+      node.textContent = text;
+      if (className) node.className = className;
+      return node;
+    }
+
+    function badge(status) {
+      const label = element("span", status, "badge");
+      label.dataset.status = status;
+      return label;
+    }
+
+    function render() {
+      const open = new Set([...pipeline.querySelectorAll("details[open][id]")].map(node => node.id));
+      pipeline.replaceChildren();
+      run.disabled = inFlight || job?.status === "running";
+      if (!job) return;
+      job.stages.forEach((stage, index) => {
+        const current = index + 1 === job.stage;
+        const card = element(current ? "section" : "div", "", current ? "" : "summary");
+        const heading = element(current ? "h2" : "strong", `${index + 1}. ${stage.label} — `);
+        heading.append(badge(stage.status));
+        card.append(heading);
+        if (stage.detail) card.append(element("p", stage.detail, "boundary"));
+        if (index === 1 && job.quickstarts.length) {
+          const list = element("ul", "");
+          job.quickstarts.forEach(item => {
+            const entry = element("li", `${item.name} — `);
+            entry.append(badge(item.status));
+            if (item.status === "verified" && item.repository?.startsWith("https://github.com/")) {
+              const link = element("a", " tested source");
+              link.href = `${item.repository}/tree/${encodeURIComponent(item.revision)}`;
+              entry.append(link);
+            }
+            list.append(entry);
+          });
+          card.append(list);
+        }
+        if (current) {
+          if (job.lab?.repository?.startsWith("https://github.com/")) {
+            const link = element("a", "Open tested lab source");
+            link.href = `${job.lab.repository}/tree/${encodeURIComponent(job.lab.revision)}`;
+            card.append(link, document.createElement("br"));
+          }
+          if (job.launchpad) {
+            [["View Launchpad order", job.launchpad.workshopUrl], ["Open learner lab", job.launchpad.learnerUrl]].forEach(([label, url]) => {
+              const link = element("a", label);
+              link.href = url;
+              card.append(link, document.createElement("br"));
+            });
+          }
+          if (job.readyRelease) {
+            const link = element("a", "Open private Launchpad catalog");
+            link.href = job.readyRelease.catalogUrl;
+            card.append(link, document.createElement("br"));
+          }
+          if (job.nextStage) {
+            const actions = { 2: "Continue to quickstart validation", 3: "Verify the lab profile", 4: "Check Launchpad readiness" };
+            const next = element("button", actions[job.nextStage]);
+            next.disabled = inFlight;
+            next.addEventListener("click", () => update(`${api}/${job.jobId}/continue?stage=${job.nextStage}`, { method: "POST" }));
+            card.append(next);
+          }
+        }
+        job.logs.filter(log => log.stage === index + 1).forEach((log, number) => {
+          const details = element("details", "");
+          details.id = `log-${index}-${number}`;
+          details.open = open.has(details.id);
+          details.append(element("summary", `${log.check} (exit ${log.exitCode})`),
+                         element("pre", log.output || "No command output."));
+          card.append(details);
+        });
+        pipeline.append(card);
+      });
+      if (job.modelPrompts?.length) {
+        const prompts = element("details", "");
+        prompts.id = "model-prompts";
+        prompts.open = open.has(prompts.id);
+        prompts.append(element("summary", "View model prompts"));
+        job.modelPrompts.forEach((prompt, index) => {
+          const detail = element("details", "");
+          detail.id = `model-prompt-${index}`;
+          detail.open = open.has(detail.id);
+          const messages = prompt.messages.map(message => `${message.role}:\n${message.content}`).join("\n\n");
+          detail.append(element("summary", prompt.label + (prompt.historical ? " (pinned release)" : "")),
+                        element("pre", messages));
+          prompts.append(detail);
+        });
+        pipeline.append(prompts);
+      }
+      if (job.releaseEvidence) {
+        const details = element("details", "");
+        details.id = "reviewed-release-evidence";
+        details.open = open.has(details.id);
+        details.append(element("summary", "View reviewed release evidence"),
+                       element("pre", JSON.stringify(job.releaseEvidence, null, 2)));
+        pipeline.append(details);
+      }
+      if (job.draft) {
+        const draft = element("details", "");
+        draft.id = "release-draft";
+        draft.open = open.has(draft.id);
+        draft.append(element("summary", "View unverified draft proposal"),
+                     element("pre", JSON.stringify(job.draft, null, 2)));
+        pipeline.append(draft);
+      }
+    }
+
+    async function update(url, options) {
+      if (inFlight) return;
+      inFlight = true;
+      clearTimeout(poll);
+      error.hidden = true;
+      render();
+      try {
+        const response = await fetch(url, options);
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || `Request failed (${response.status}).`);
+        if (!data.jobId || !Array.isArray(data.stages)) throw new Error("The API returned an unexpected response.");
+        job = data;
+        if ((job.status === "verified" && job.stage === job.stages.length) || job.status === "failed") {
+          sessionStorage.removeItem(pendingRunKey);
+        }
+        if (job.status === "running" || job.status === "waiting") {
+          poll = setTimeout(() => update(`${api}/${job.jobId}/status`), job.status === "waiting" ? 5000 : 1000);
+        }
+      } catch (problem) {
+        error.textContent = problem.message;
+        error.hidden = false;
+        if (options?.method !== "POST" && ["running", "waiting"].includes(job?.status)) {
+          const retry = element("button", "Retry status");
+          retry.addEventListener("click", () => update(`${api}/${job.jobId}/status`));
+          error.append(" ", retry);
+        }
+      } finally {
+        inFlight = false;
+        render();
+      }
+    }
+
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      const prompt = document.querySelector("#prompt").value.trim();
+      if (!prompt) return;
+      const data = { prompt };
+      if (prepareRelease) {
+        const pending = JSON.parse(sessionStorage.getItem(pendingRunKey) || "null");
+        data.requestId = pending?.prepare === true && pending.prompt === prompt ? pending.requestId : crypto.randomUUID();
+        data.prepare = true;
+        sessionStorage.setItem(pendingRunKey, JSON.stringify(data));
+      }
+      update(api, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+    });
+  </script>
+</body>
+</html>

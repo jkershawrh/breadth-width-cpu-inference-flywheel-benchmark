@@ -1,0 +1,20 @@
+{
+  "label": "RAG answers and retrieval autoscaling",
+  "orderProfile": "rag-autoscaling",
+  "quickstarts": {
+    "retrieval-quickstart": {
+      "name": "rag-retrieval-quickstart",
+      "repository": "https://github.com/jkershawrh/rag-retrieval-quickstart",
+      "revision": "b8a7fb47e56dcebdc7eeb8bcb699d6df20608cec"
+    },
+    "reliability-quickstart": {
+      "name": "workload-hpa-quickstart",
+      "repository": "https://github.com/jkershawrh/workload-hpa-quickstart",
+      "revision": "a1a8edac2ba608b06b16a708d2aea34e54261ef9"
+    }
+  },
+  "lab": {
+    "repository": "https://github.com/jkershawrh/rag-autoscaling-lab",
+    "revision": "9f83e19bb258155ae832730b7891c12bc2c07d97"
+  }
+}

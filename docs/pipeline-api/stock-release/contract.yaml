@@ -1,0 +1,11 @@
+module: compare_stock_snapshots.py
+checker: >-
+  Decode exactly one JSON array with two snapshot objects. Each snapshot has a
+  skus list; each item has a nonempty string sku, an integer nonnegative
+  quantity, and a nonempty string location. Reject duplicate SKUs within a
+  snapshot. For a valid input emit a JSON object with missing (a list of SKU
+  strings present only in the first snapshot) and quantity_differences (a
+  list of objects with sku, old_quantity, new_quantity, only for shared
+  SKUs with changed quantities). Preserve the first snapshot's order in each
+  list. Report an invalid snapshot as {"error":"Invalid stock snapshot"} on
+  stdout and exit normally; stderr alone is not this contract.

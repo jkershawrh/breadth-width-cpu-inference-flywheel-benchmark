@@ -1,0 +1,9 @@
+module: flag_stock_shortfalls.py
+checker: >-
+  Read one JSON object with "observed" and "minimums" mappings from nonempty
+  location strings to nonnegative integer quantities. Booleans and floats are
+  invalid. Emit a JSON object mapping each location below its configured
+  minimum to the positive difference between the minimum and the observed
+  total. Treat a minimum's missing observed location as zero; ignore observed
+  locations with no minimum. Return {"error":"Invalid stock audit"} for an
+  invalid input. Use only the provided data and write one JSON result to stdout.

@@ -1,0 +1,20 @@
+= Compare Warehouse Stock Snapshots
+
+Use the Showroom Terminal to reconcile synthetic warehouse counts and explain
+what changed. Allow 75 minutes.
+
+== Inspect your source data (15 minutes)
+
+Download xref:attachment$snapshots.json[the two stock snapshots] and
+xref:attachment$compare_stock_snapshots.py[the tested comparison QuickStart] into the
+same directory. In the Terminal, run:
+
+[source,bash]
+----
+python3 -m json.tool snapshots.json
+----
+
+Record which locations and SKUs appear in each snapshot. Predict which SKU
+is absent from the second count and which is still present with zero stock.
+
+xref:02-reconcile.adoc[Next: Reconcile the counts]

@@ -1,0 +1,9 @@
+module: summarize_stock_by_location.py
+checker: >-
+  Read one JSON snapshot object with a skus list. Each record requires a
+  unique nonempty string sku, a nonnegative integer quantity (not a
+  boolean), and a nonempty string location. Emit an object that maps
+  each location to the total quantity observed there, retaining locations
+  whose total is zero. An empty skus list produces {}. On missing or
+  invalid fields, duplicate SKUs or the wrong top-level type, emit
+  {"error":"Invalid stock snapshot"} on stdout and exit normally.

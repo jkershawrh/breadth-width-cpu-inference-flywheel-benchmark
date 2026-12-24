@@ -1,0 +1,26 @@
+# Flywheel model set — 4 tiers, small active for CPU
+# Swap T4 repo when Qwen4 MoE ID is confirmed.
+# HF_TOKEN must be in env (not in this file).
+tiers:
+  T1_3B:
+    - repo: Qwen/Qwen2.5-3B-Instruct
+      local: models/qwen2.5-3b
+    - repo: Qwen/Qwen3-1.7B
+      local: models/qwen3-1.7b
+  T2_8B:
+    - repo: ibm-granite/granite-3.1-8b-instruct
+      local: models/granite-8b
+    - repo: meta-llama/Llama-3.1-8B-Instruct
+      local: models/llama-3.1-8b
+  T3_14B:
+    - repo: Qwen/Qwen2.5-14B-Instruct
+      local: models/qwen2.5-14b
+  T4_MoE:
+    # Open-weights base — not instruct chat template
+    - repo: Qwen/Qwen3-30B-A3B-Base
+      local: models/qwen3-30b-a3b-base
+    - repo: Qwen/Qwen3-30B-A3B
+      local: models/qwen3-30b-a3b
+  # Qwen4 addition: e.g.
+  # - repo: Qwen/Qwen4-A3B-Instruct
+  #   local: models/qwen4-a3b

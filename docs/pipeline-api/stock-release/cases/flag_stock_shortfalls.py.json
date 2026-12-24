@@ -1,0 +1,27 @@
+[
+  {
+    "name": "Shortfall, exact minimum, and absent location",
+    "input": {"observed": {"A": 7, "B": 4}, "minimums": {"A": 10, "B": 4, "C": 2}},
+    "output": {"A": 3, "C": 2}
+  },
+  {
+    "name": "No shortfall or minimum",
+    "input": {"observed": {"A": 9, "B": 0}, "minimums": {"A": 1, "C": 0}},
+    "output": {}
+  },
+  {
+    "name": "Booleans are not quantities",
+    "input": {"observed": {"A": true}, "minimums": {"A": 1}},
+    "output": {"error": "Invalid stock audit"}
+  },
+  {
+    "name": "Missing or malformed maps",
+    "input": {"observed": []},
+    "output": {"error": "Invalid stock audit"}
+  },
+  {
+    "name": "Validate every observed location",
+    "input": {"observed": {"A": 10, "B": -1}, "minimums": {"A": 8}},
+    "output": {"error": "Invalid stock audit"}
+  }
+]

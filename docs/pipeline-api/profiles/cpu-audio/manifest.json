@@ -1,0 +1,21 @@
+{
+  "label": "CPU audio pilot with delivery-address rules",
+  "lab": {
+    "repository": "https://github.com/jkershawrh/transcribing-lab",
+    "revision": "366b95b4fddba402ec0f9910d641015c95d19dd1"
+  },
+  "quickstarts": {
+    "transcription-quickstart": {
+      "repository": "https://github.com/jkershawrh/transcribe-cpu-quickstart",
+      "revision": "184d140dd7f6ae2408ade8838fccc5f5ef501338"
+    },
+    "classification-quickstart": {
+      "repository": "https://github.com/jkershawrh/classification-quickstart",
+      "revision": "7ba12065cb2836ecd6985ccdd96b0f3c95ee9a88"
+    },
+    "extraction-quickstart": {
+      "repository": "https://github.com/jkershawrh/extraction-quickstart",
+      "revision": "0045ab0f21711ec8a667603d129df5111e1eef3f"
+    }
+  }
+}

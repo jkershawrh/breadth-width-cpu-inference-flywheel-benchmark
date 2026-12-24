@@ -1,0 +1,10 @@
+[
+  {"name":"Aggregate multiple SKUs per location","input":{"skus":[{"sku":"BELT","quantity":4,"location":"A"},{"sku":"MOTOR","quantity":3,"location":"B"},{"sku":"FAN","quantity":2,"location":"A"}]},"output":{"A":6,"B":3}},
+  {"name":"Retain an explicitly empty location","input":{"skus":[{"sku":"BELT","quantity":0,"location":"A"}]},"output":{"A":0}},
+  {"name":"Empty snapshot","input":{"skus":[]},"output":{}},
+  {"name":"Reject duplicated SKU across locations","input":{"skus":[{"sku":"BELT","quantity":1,"location":"A"},{"sku":"BELT","quantity":2,"location":"B"}]},"output":{"error":"Invalid stock snapshot"}},
+  {"name":"Wrong top-level type","input":[],"output":{"error":"Invalid stock snapshot"}},
+  {"name":"Reject boolean counts","input":{"skus":[{"sku":"BELT","quantity":true,"location":"A"}]},"output":{"error":"Invalid stock snapshot"}},
+  {"name":"Reject negative counts","input":{"skus":[{"sku":"BELT","quantity":-1,"location":"A"}]},"output":{"error":"Invalid stock snapshot"}},
+  {"name":"Reject missing location","input":{"skus":[{"sku":"BELT","quantity":0}]},"output":{"error":"Invalid stock snapshot"}}
+]

@@ -1,0 +1,95 @@
+# Nested flywheel: outer = model tier, inner = workload × config
+# Each cell: run on Oberon (oberon-cpu-flywheel), emit TTFT/p95/rps/KV-hit to claim_registry
+# Whole process on Oberon: pvc:// weights, vllm-cpu runtime, no local copy.
+
+outer:
+  T1_3B:
+    models:
+      - repo: Qwen/Qwen2.5-3B-Instruct
+        pvc: qwen2.5-3b-weights
+        sizeGi: 6
+      - repo: Qwen/Qwen3-1.7B
+        pvc: qwen3-1.7b-weights
+        sizeGi: 4
+  T2_8B:
+    models:
+      - repo: ibm-granite/granite-3.1-8b-instruct
+        pvc: granite-8b-weights
+        sizeGi: 16
+      - repo: meta-llama/Llama-3.1-8B-Instruct
+        pvc: llama-31-8b-weights
+        sizeGi: 16
+  T3_14B:
+    models:
+      - repo: Qwen/Qwen2.5-14B-Instruct
+        pvc: qwen14b-weights
+        sizeGi: 28
+  T4_MoE:
+    models:
+      - repo: Qwen/Qwen3-30B-A3B-Base
+        pvc: qwen3-30b-a3b-base-weights
+        sizeGi: 60
+        note: "open-weights Base — not instruct; active ~3B"
+
+inner_workloads:
+  W1_care:
+    name: "Care: billing explainer"
+    prompt_file: workloads/care_billing.jsonl
+    in_tok: 64
+    out_tok: 64
+    slo_p95_s: 3
+  W2_noc:
+    name: "NOC triage: alarm → root cause"
+    prompt_file: workloads/noc_triage.jsonl
+    in_tok: 128
+    out_tok: 128
+    slo_p95_s: 3
+  W3_rag:
+    name: "RAG: runbook doc (long prompt)"
+    prompt_file: workloads/rag_runbook.jsonl
+    in_tok: 2048
+    out_tok: 64
+    slo_p95_s: 5
+  W4_multiturn:
+    name: "Multi-turn: 10-turn chat (prefix-cache)"
+    prompt_file: workloads/multiturn_chat.jsonl
+    in_tok: 512
+    out_tok: 128
+    turns: 10
+    slo_p95_s: 5
+  W5_extract:
+    name: "Extract: CSV/struct"
+    prompt_file: workloads/extract_csv.jsonl
+    in_tok: 128
+    out_tok: 32
+    slo_p95_s: 2
+
+inner_configs:
+  C1_baseline: { dtype: bfloat16, replicas: 1, kvGi: 16, routing: round-robin }
+  C2_replicas: { dtype: bfloat16, replicas: 2, kvGi: 16, routing: round-robin }
+  C3_replicas4: { dtype: bfloat16, replicas: 4, kvGi: 16, routing: round-robin }
+  C4_kv40: { dtype: bfloat16, replicas: 2, kvGi: 40, routing: round-robin }
+  C5_llmd: { dtype: bfloat16, replicas: 4, kvGi: 40, routing: llm-d-prefix-aware }
+  C6_quant: { dtype: int8, replicas: 2, kvGi: 40, routing: llm-d-prefix-aware, note: "only if image supports; else skip" }
+
+# Diagonal: not every cell — run these first to find boundary before filling matrix
+diagonal:
+  - { tier: T1_3B, workloads: [W1_care, W2_noc], configs: [C1_baseline, C2_replicas, C4_kv40] }
+  - { tier: T2_8B, workloads: [W1_care, W3_rag], configs: [C1_baseline, C3_replicas4, C4_kv40] }
+  - { tier: T3_14B, workloads: [W3_rag, W4_multiturn], configs: [C1_baseline, C2_replicas, C5_llmd] }
+  - { tier: T4_MoE, workloads: [W3_rag, W4_multiturn, W5_extract], configs: [C1_baseline, C4_kv40, C5_llmd] }
+
+metrics:
+  - TTFT_p50_ms
+  - TTFT_p95_ms
+  - TPOT_ms
+  - p95_e2e_ms
+  - rps
+  - errors
+  - kv_hit_rate
+  - cores_used_m
+  - status: [green, red, skip]  # green = meets slo_p95_s, red = exceeds, skip = not applicable
+
+# Execution: one Job per diagonal cell on Oberon
+#   kubectl create job --from=cronjob/flywheel-template -n oberon-cpu-flywheel
+# Evidence: each Job writes /results/<cell>.json → claim_registry.yaml + docs/evidence/oberon-<date>-flywheel.md

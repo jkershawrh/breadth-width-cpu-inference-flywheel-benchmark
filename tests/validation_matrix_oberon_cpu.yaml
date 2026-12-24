@@ -1,0 +1,96 @@
+version: 1
+project: oberon-cpu-flywheel
+method: CDD-TDD-EDD-BDD-CBT
+# Extends praxis-ai-gateway validation_matrix.yaml — same RAG, new stages for Oberon CPU boundary
+
+stages:
+  - id: stage_0_contracts_cpu
+    name: CPU flywheel contract
+    red_when:
+      - Model tier lacks pvc:// or oci:// URI + runtime (vllm-cpu) + resources
+      - Workload lacks prompt_file + in_tok/out_tok + slo_p95_s + prompt fixture
+      - Workload prompt contains secrets or PII
+    green_when:
+      - tools/synthetic/flywheel-matrix.yaml lists T1→T4 × W1→W5 × C1→C6 with diagonal
+      - Each workload has a fixture in tools/synthetic/workloads/*.jsonl
+      - Each cell has a schema in features/oberon_cpu_flywheel.feature
+    evidence:
+      - tools/synthetic/flywheel-matrix.yaml
+      - features/oberon_cpu_flywheel.feature
+
+  - id: stage_1_infra_oberon
+    name: Oberon CPU deployment
+    red_when:
+      - PVC not Bound or LLMInferenceService not Ready
+      - vllm-cpu image not pinned by digest/sha
+      - cpu/memory requests > allocatable on oberon (255500m/526Gi)
+    green_when:
+      - Each diagonal cell's LLMInferenceService reports MainWorkloadReady=True
+      - oc get pvc shows Bound, oc logs shows vllm-cpu ready
+    evidence:
+      - docs/evidence/oberon-*.md
+
+  - id: stage_2_unit_cpu
+    name: Synthetic unit (mock)
+    red_when:
+      - gateway_soak --mock fails to emit p50/p95
+      - cache_routing_sim fails to emit hit%/TTFT ratio
+      - capacity_model fails on fleet math without host facts
+    green_when:
+      - tools/synthetic/gateway_soak.py --mock --json green
+      - tools/synthetic/cache_routing_sim.py --json green
+      - tools/synthetic/capacity_model.py --json green (method demo, no fleet quote)
+    evidence:
+      - tests/unit/test_oberon_cpu_synthetic.py
+
+  - id: stage_3_integration_oberon
+    name: Nested flywheel integration (live on Oberon)
+    red_when:
+      - Two workloads on same model produce incompatible p95 at same concurrency
+      - Changing model requires client code change (not just PRAXIS_MODEL)
+      - MoE routing falls back to round-robin without llm-d-prefix-aware
+    green_when:
+      - Each diagonal cell's workload passes same BDD scenario via Praxis
+      - W4 multi-turn shows KV hit uplift C1→C5 (prefix-aware) on same hardware
+    evidence:
+      - features/oberon_cpu_flywheel.feature
+      - tools/synthetic/workloads/*.jsonl
+
+  - id: stage_4_benchmarks_oberon
+    name: Evidence-based boundary (RED until measured on oberon) — dual flywheel
+    red_when:
+      - Any tok/s, TTFT, p95, rps claim lacks docs/evidence/oberon-*-flywheel.md with env fields
+      - Claim compares MaaS vs in-cluster without topology note
+      - Threshold set before baseline
+      - Evidence lacks quality_score (0-3) alongside p50/p95
+    green_when:
+      - Every diagonal cell in flywheel-a-breadth (C1) has a benchmark entry in benchmark_rubric.yaml with p50/p95 + quality_score
+      - Every quantified claim in docs/sales/* maps to claim_registry.yaml entry
+      - benchmark_rubric environment fields populated per run (openshift_version=5.0.0, praxis digest, backend_model, concurrency)
+    evidence:
+      - tests/benchmark_rubric.yaml
+      - tests/claim_registry.yaml
+      - docs/evidence/oberon-*.md
+    promotion_to_depth:
+      auto_green: "Sync 3s or Async 10s GREEN at C1 AND quality_score >=2 → Flywheel B"
+      outlier_flag: "RED at C1 but quality_score=3 OR p95 < 1.5×SLO OR MoE inversion (e.g. 3B-active faster than dense 14B) → flag for B"
+      method: "Breadth (many models × W1-W5 at C1) finds candidates; Depth (C4 KV40 → C5 llm-d → C6 quant/spec-decode/fusion) dives on GREEN + outliers when breadth+depth clear; quality gates depth, not just speed"
+
+  - id: stage_5_publication_oberon
+    name: Doron sales publication (managed endpoint, not governed)
+    red_when:
+      - Sales brief quotes fleet capacity without measured evidence
+      - Sales brief uses "governed" without mapping to managed-endpoint contract
+      - Sales brief claims compliance or supportability not in claim_registry
+    green_when:
+      - docs/sales/enablement-telco-cpu-openshift-ai-DORON.md cites only ratio + live demo + method
+      - Each claim in sales brief has a footnote to evidence
+      - Triforce + intel-rh-demo noted as ocpv-infra01, not oberon, until measured on oberon
+    evidence:
+      - docs/sales/enablement-telco-cpu-openshift-ai-DORON.md
+      - tests/competency_rubric.yaml
+
+rag:
+  RED: any stage red
+  AMBER: stages 0-3 green, 4-5 red (measured but not yet published) — includes flagged outliers
+  GREEN: all diagonal cells measured + evidence + Doron brief published with footnotes; outliers either promoted to B or documented as boundary
