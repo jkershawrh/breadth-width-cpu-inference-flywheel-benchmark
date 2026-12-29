@@ -140,6 +140,32 @@ benchmarks:
   concurrency: 1
   evidence: docs/evidence/oberon-2026-12-28-T5-qwen3-06b-W1-W3.md
   quality_score: 2
+- id: oberon-T6-qwen3-4b-W1-cpu-C1
+  model: Qwen/Qwen3-4B (qwen3-4b-weights)
+  runtime: vllm-cpu-rhel9@sha256:dd104214095322ca92fb71149ae2bea8cfff54d6d261079740f673a840ed0795
+  cluster: oberon (5.0.0, RHOAI 3.4.0, 256c)
+  pvc: pvc://qwen3-4b-weights (8Gi)
+  config: C1_baseline (1 replica, 8c/32Gi, VLLM_CPU_KVCACHE_SPACE=10)
+  workload: W1_care 9->64 via /v1/completions
+  p50_ms: 9859
+  p95_ms: 13696
+  rps: 0.1
+  concurrency: 1
+  evidence: docs/evidence/oberon-2026-12-29-T6-qwen3-4b-W1-W3.md
+  quality_score: 1
+- id: oberon-T6-qwen3-4b-W3-cpu-C1
+  model: Qwen/Qwen3-4B (qwen3-4b-weights)
+  runtime: vllm-cpu-rhel9@sha256:dd104214095322ca92fb71149ae2bea8cfff54d6d261079740f673a840ed0795
+  cluster: oberon (5.0.0, RHOAI 3.4.0, 256c)
+  pvc: pvc://qwen3-4b-weights (8Gi)
+  config: C1_baseline (1 replica, 8c/32Gi, VLLM_CPU_KVCACHE_SPACE=10)
+  workload: W3_rag 2048->64 via /v1/completions
+  p50_ms: 10384
+  p95_ms: 18924
+  rps: 0.1
+  concurrency: 1
+  evidence: docs/evidence/oberon-2026-12-29-T6-qwen3-4b-W1-W3.md
+  quality_score: 1
 policy:
 - Do not establish performance thresholds until a baseline is measured on the target
   environment.
