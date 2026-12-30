@@ -218,6 +218,32 @@ benchmarks:
   concurrency: 1
   evidence: docs/evidence/oberon-2026-12-30-T8-phi3-mini-W1-W3.md
   quality_score: 1
+- id: oberon-T9-qwen15-moe-W5-cpu-C1
+  model: Qwen/Qwen1.5-MoE-A2.7B (qwen15-moe-a27b-weights)
+  runtime: vllm-cpu-rhel9@sha256:dd104214095322ca92fb71149ae2bea8cfff54d6d261079740f673a840ed0795
+  cluster: oberon (5.0.0, RHOAI 3.4.0, 256c)
+  pvc: pvc://qwen15-moe-a27b-weights (30Gi)
+  config: C1_baseline (1 replica, 16c/32Gi, VLLM_CPU_KVCACHE_SPACE=20)
+  workload: W5_extract 32->64 via /v1/completions
+  p50_ms: 2396
+  p95_ms: 8343
+  rps: 0.42
+  concurrency: 1
+  evidence: docs/evidence/oberon-2026-12-30-T9-qwen15-moe-W5-W3.md
+  quality_score: 2
+- id: oberon-T9-qwen15-moe-W3-cpu-C1
+  model: Qwen/Qwen1.5-MoE-A2.7B (qwen15-moe-a27b-weights)
+  runtime: vllm-cpu-rhel9@sha256:dd104214095322ca92fb71149ae2bea8cfff54d6d261079740f673a840ed0795
+  cluster: oberon (5.0.0, RHOAI 3.4.0, 256c)
+  pvc: pvc://qwen15-moe-a27b-weights (30Gi)
+  config: C1_baseline (1 replica, 16c/32Gi, VLLM_CPU_KVCACHE_SPACE=20)
+  workload: W3_rag 2048->64 via /v1/completions
+  p50_ms: 2364
+  p95_ms: 5620
+  rps: 0.42
+  concurrency: 1
+  evidence: docs/evidence/oberon-2026-12-30-T9-qwen15-moe-W5-W3.md
+  quality_score: 2
 policy:
 - Do not establish performance thresholds until a baseline is measured on the target
   environment.
